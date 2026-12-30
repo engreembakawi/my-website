@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة مهام فريق تقنية المعلومات (IT)</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --primary-light: #eff6ff;
+            --accent: #0ea5e9;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --danger: #e11d48;
+            --danger-bg: #fff1f2;
+            --indigo: #4f46e5;
+            --indigo-bg: #eef2ff;
+            --radius: 14px;
+            --radius-sm: 10px;
+            --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
+            --font: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.5;
+            direction: rtl;
+        }
+
+        button, input, select, textarea { font-family: inherit; }
+        .hidden { display: none !important; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.24s ease-out; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+        /* ================= LOGIN SCREEN ================= */
+        #loginScreen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f172a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .login-card {
+            background: var(--surface);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            color: #ffffff;
+            padding: 28px 24px 22px;
+            text-align: center;
+        }
+
+        .login-icon-box {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 14px;
+            border-radius: 18px;
+            background: rgba(59, 130, 246, 0.25);
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-header h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+        .login-header p { font-size: 0.85rem; color: #bfdbfe; }
+
+        .cloud-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 12px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.75rem;
+            color: #e0f2fe;
+            font-weight: 600;
+        }
+
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; animation: pulse 1.6s infinite; }
+        .status-dot.online { background: #34d399; animation: none; }
+        .status-dot.local { background: #38bdf8; animation: none; }
+
+        .login-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f1f5f9;
+            padding: 6px;
+            margin: 20px 24px 0;
+            border-radius: 12px;
+            gap: 6px;
+        }
+
+        .login-tab {
+            border: none;
+            background: transparent;
+            padding: 10px 8px;
+            border-radius: 9px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .login-tab.active {
+            background: var(--surface);
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+        }
+
+        .login-body { padding: 20px 24px 26px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            background: var(--surface-2);
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.14);
+        }
+
+        textarea.form-control { resize: vertical; min-height: 76px; }
+
+        .pin-input { text-align: center; letter-spacing: 0.4em; font-size: 1.25rem; font-weight: 800; }
+
+        .error-alert {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecdd3;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hint-box {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--surface-2);
+            border: 1px dashed var(--border-strong);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .hint-box code {
+            background: #e2e8f0;
+            color: var(--primary);
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 800;
+        }
+
+        .password-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrap .form-control { padding-left: 42px; }
+        .toggle-pass-btn {
+            position: absolute;
+            left: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+        .toggle-pass-btn:hover { color: var(--primary); }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 9px 14px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { background: #047857; }
+
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-warning:hover { background: #b45309; }
+
+        .btn-dark { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; }
+        .btn-dark:hover { background: #334155; }
+
+        .btn-secondary { background: #f1f5f9; color: #334155; border: 1px solid var(--border-strong); }
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        .btn-danger-outline { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdd3; }
+        .btn-danger-outline:hover { background: #ffe4e6; }
+
+        .btn-block { width: 100%; padding: 12px; font-size: 0.92rem; }
+        .btn-sm { padding: 6px 10px; font-size: 0.77rem; border-radius: 8px; }
+        .btn-icon { padding: 7px; border-radius: 9px; }
+
+        /* ================= TOP NAVBAR ================= */
+        .topbar {
+            background: #0f172a;
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+        }
+
+        .topbar-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+        .brand-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; flex-wrap: wrap; }
+
+        .role-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 9px; border-radius: 6px; }
+        .role-admin { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+        .role-member { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+
+        .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .badge-count { background: #0f172a; color: #e2e8f0; padding: 1px 7px; border-radius: 6px; font-size: 0.72rem; }
+
+        /* Notifications Dropdown */
+        .notif-wrapper { position: relative; }
+
+        .notif-dot-count {
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            background: var(--danger);
+            color: #fff;
+            min-width: 19px;
+            height: 19px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            border: 2px solid #0f172a;
+        }
+
+        .notif-panel {
+            position: absolute;
+            left: 0;
+            top: calc(100% + 10px);
+            width: 350px;
+            max-width: calc(100vw - 24px);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            z-index: 60;
+            overflow: hidden;
+        }
+
+        .notif-header {
+            padding: 12px 14px;
+            background: var(--surface-2);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .notif-header h3 { font-size: 0.88rem; font-weight: 800; }
+
+        .notif-list { max-height: 300px; overflow-y: auto; }
+        .notif-item { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.82rem; }
+        .notif-item.unread { background: #eff6ff; border-right: 3px solid var(--primary); }
+        .notif-item-time { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+        .notif-footer {
+            padding: 10px 14px;
+            border-top: 1px solid var(--border);
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        /* ================= MAIN CONTAINER ================= */
+        .container { max-width: 1360px; margin: 0 auto; padding: 20px 18px 44px; }
+
+        /* Member Welcome Banner */
+        .member-banner {
+            background: linear-gradient(135deg, #065f46, #047857);
+            color: #fff;
+            border-radius: 18px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .member-banner-info { display: flex; align-items: center; gap: 14px; }
+        .avatar-lg {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .member-banner h2 { font-size: 1.08rem; font-weight: 800; }
+        .member-banner p { font-size: 0.82rem; color: #d1fae5; margin-top: 2px; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 650px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 430px) { .stats-grid { grid-template-columns: 1fr; } }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+        .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+        .stat-value { font-size: 1.65rem; font-weight: 800; margin-top: 2px; line-height: 1.1; }
+        .stat-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .toolbar-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; }
+        .toolbar-filters .form-control { width: auto; min-width: 145px; padding: 8px 11px; font-size: 0.82rem; }
+        .search-input { min-width: 200px !important; flex: 1; max-width: 290px; }
+
+        .view-toggle { display: inline-flex; background: #f1f5f9; padding: 4px; border-radius: 10px; gap: 4px; }
+        .view-btn {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .view-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+
+        /* Member Dedicated Sections */
+        .member-section-box {
+            background: var(--surface);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .member-section-box.pending-box {
+            border-color: #fcd34d;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 38%);
+        }
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .section-title { display: flex; align-items: center; gap: 9px; font-size: 1rem; font-weight: 800; }
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+        @media (max-width: 1000px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
+
+        /* Kanban Board */
+        .kanban-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: start; }
+        @media (max-width: 980px) { .kanban-grid { grid-template-columns: 1fr; } }
+
+        .kanban-col {
+            background: #e9eef5;
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 12px;
+            min-height: 220px;
+        }
+        .col-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 12px; font-size: 0.9rem; font-weight: 800; }
+        .col-title { display: flex; align-items: center; gap: 8px; }
+        .col-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .col-count { background: var(--surface); color: var(--text); padding: 2px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+        .task-list-col { display: flex; flex-direction: column; gap: 11px; }
+
+        .task-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 14px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
+        .task-card.awaiting { border-right: 4px solid #f59e0b; }
+        .task-card.accepted-card { border-right: 4px solid #059669; }
+        .task-card.declined-card { border-right: 4px solid #e11d48; }
+
+        .task-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; font-size: 0.71rem; font-weight: 700; }
+        .badge-high { background: var(--danger-bg); color: var(--danger); }
+        .badge-medium { background: var(--warning-bg); color: var(--warning); }
+        .badge-low { background: var(--success-bg); color: var(--success); }
+        .badge-cat { background: #f1f5f9; color: #334155; }
+        .badge-self { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .badge-await { background: #fef3c7; color: #b45309; }
+        .badge-accepted { background: #d1fae5; color: #065f46; }
+        .badge-declined { background: #ffe4e6; color: #be123c; }
+
+        .task-title { font-size: 0.94rem; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+        .task-desc { font-size: 0.81rem; color: var(--text-muted); margin-bottom: 10px; word-break: break-word; }
+
+        .task-note {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            color: #0c4a6e;
+            border-radius: 8px;
+            padding: 7px 9px;
+            font-size: 0.77rem;
+            margin-bottom: 10px;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 9px;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+        }
+
+        .assignee-chip { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text); }
+        .avatar-sm {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+        }
+
+        .task-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+        .accept-bar {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #fde68a;
+        }
+
+        .status-select {
+            padding: 5px 8px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-2);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* List Table View */
+        .table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow-x: auto;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 840px; text-align: right; }
+        thead th { background: var(--surface-2); color: #334155; font-size: 0.79rem; font-weight: 800; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+        tbody td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; font-size: 0.84rem; vertical-align: middle; }
+        tbody tr:hover { background: #f8fafc; }
+        .empty-state { text-align: center; padding: 26px 14px; color: var(--text-muted); font-size: 0.84rem; }
+
+        /* ================= MODALS ================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(2px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-box {
+            background: var(--surface);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+        }
+        .modal-box.modal-lg { max-width: 980px; }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 5;
+        }
+        .modal-header h2 { font-size: 1.05rem; font-weight: 800; }
+        .modal-body { padding: 20px; }
+        .modal-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            background: var(--surface-2);
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+        .member-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .member-info { display: flex; align-items: center; gap: 10px; }
+
+        #toastBox { position: fixed; bottom: 20px; left: 20px; z-index: 120; display: flex; flex-direction: column; gap: 8px; }
+        .toast {
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 11px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            border-right: 4px solid #34d399;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .av-blue { background: #dbeafe; color: #1d4ed8; }
+        .av-green { background: #d1fae5; color: #047857; }
+        .av-indigo { background: #e0e7ff; color: #4338ca; }
+        .av-rose { background: #ffe4e6; color: #be123c; }
+        .av-amber { background: #fef3c7; color: #b45309; }
+        .av-purple { background: #f3e8ff; color: #7e22ce; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #archivePrintArea, #archivePrintArea * { visibility: visible; }
+            #archivePrintArea { position: absolute; right: 0; top: 0; width: 100%; padding: 16px; background: #fff; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== DUAL LOGIN SCREEN ==================== -->
+    <div id="loginScreen">
+        <div class="login-card fade-in">
+            <div class="login-header">
+                <div class="login-icon-box">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                        <rect x="9" y="9" width="6" height="6"></rect>
+                        <line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line>
+                        <line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line>
+                        <line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line>
+                        <line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line>
+                    </svg>
+                </div>
+                <h1>نظام إدارة مهام فريق الـ IT</h1>
+                <p>تنظيم المهام اليومية، قبول المهام، ومتابعة الإنجازات لحظياً</p>
+                <div class="cloud-pill">
+                    <span id="cloudDot" class="status-dot local"></span>
+                    <span id="cloudText">مزامنة فورية (localStorage + BroadcastChannel)</span>
+                </div>
+            </div>
+
+            <div class="login-tabs">
+                <button type="button" id="tabAdmin" class="login-tab active">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>مدير IT (آدمن)</span>
+                </button>
+                <button type="button" id="tabMember" class="login-tab">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>عضو فريق</span>
+                </button>
+            </div>
+
+            <div class="login-body">
+                <div id="loginError" class="error-alert hidden">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span id="loginErrorMsg">حدث خطأ في تسجيل الدخول</span>
+                </div>
+
+                <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="adminUsernameInput">اسم المستخدم للمدير</label>
+                        <input type="text" id="adminUsernameInput" class="form-control" placeholder="admin" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="adminPinInput">كلمة المرور / رمز PIN</label>
+                        <div class="password-wrap">
+                            <input type="password" id="adminPinInput" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" id="toggleAdminPassBtn" class="toggle-pass-btn">إظهار</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">دخول إلى لوحة الإدارة</button>
+                </form>
+
+                <form id="memberLoginForm" class="hidden" onsubmit="handleMemberLogin(event)">
+                    <div class="form-group">
+                        <label class="form-label" for="memberUsernameInput">اسم المستخدم (Username)</label>
+                        <input type="text" id="memberUsernameInput" class="form-control" placeholder="مثال: ahmad" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="memberPasswordInput">كلمة المرور</label>
+                        <div class="password-wrap">
+                            <input type="password" id="memberPasswordInput" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+                            <button type="button" id="toggleMemberPassBtn" class="toggle-pass-btn">إظهار</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success btn-block">دخول إلى مهامي اليومية</button>
+                    <div class="hint-box">الدخول متاح فقط باليوزر والباسورد المخصصين لك من مدير الـ IT.</div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="mainApp" class="hidden">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="brand">
+                    <div class="brand-logo">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2">
+                            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                            <rect x="9" y="9" width="6" height="6"></rect>
+                        </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>إدارة مهام فريق الـ IT</h1>
+                        <div class="brand-meta">
+                            <span id="roleBadge" class="role-badge role-admin">مدير IT (آدمن)</span>
+                            <span id="todayDateLabel" style="font-size:0.74rem; color:#94a3b8;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <div class="notif-wrapper">
+                        <button type="button" class="btn btn-dark btn-icon" onclick="toggleNotificationsPanel()" title="الإشعارات">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span id="notifBadge" class="notif-dot-count hidden">0</span>
+                        </button>
+                        <div id="notifPanel" class="notif-panel hidden fade-in">
+                            <div class="notif-header">
+                                <h3>الإشعارات</h3>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="markAllNotifsRead()">تحديد الكل كمقروء</button>
+                            </div>
+                            <div id="notifList" class="notif-list"></div>
+                            <div class="notif-footer">
+                                <button type="button" class="btn btn-primary btn-sm" onclick="requestBrowserNotifications()">تفعيل إشعارات المتصفح</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="closeNotificationsPanel()">إغلاق</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btnArchive" class="btn btn-dark" onclick="openArchiveModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                        <span>الأرشيف</span>
+                    </button>
+
+                    <button type="button" id="btnTeam" class="btn btn-dark" onclick="openTeamModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <span>الفريق</span>
+                        <span id="teamCountBadge" class="badge-count">0</span>
+                    </button>
+
+                    <button type="button" id="btnPinSettings" class="btn btn-dark" onclick="openPinModal()">
+                        <span>بيانات المدير</span>
+                    </button>
+
+                    <button type="button" id="btnAccountsSettings" class="btn btn-dark" onclick="openAccountsModal()">
+                        <span>إعدادات الحسابات</span>
+                    </button>
+
+                    <button type="button" id="btnCloudSettings" class="btn btn-dark" onclick="openCloudConfigModal()">
+                        <span>ربط سحابي</span>
+                    </button>
+
+                    <button type="button" id="btnPrimaryAdd" class="btn btn-primary" onclick="openTaskModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span id="btnPrimaryAddText">مهمة جديدة</span>
+                    </button>
+
+                    <button type="button" class="btn btn-dark btn-icon" onclick="logoutToLogin()" title="تسجيل الخروج">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fda4af" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Member Welcome Banner -->
+            <div id="memberBanner" class="member-banner hidden fade-in">
+                <div class="member-banner-info">
+                    <div id="memberAvatar" class="avatar-lg">أ</div>
+                    <div>
+                        <h2 id="memberGreeting">أهلاً بك</h2>
+                        <p>اقبل المهام الجديدة لتنزل فوراً في قسم "مهامي المقبولة / النشطة"، أو سجّل مهمة إضافية قمت بها من تلقاء نفسك.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn" style="background:#fff; color:#065f46;" onclick="openTaskModal()">
+                    + إضافة مهمة إضافية
+                </button>
+            </div>
+
+            <!-- Stats Dashboard -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">إجمالي المهام</div>
+                        <div id="statTotal" class="stat-value">0</div>
+                    </div>
+                    <div class="stat-icon" style="background:#eff6ff; color:#1e40af;">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">بانتظار القبول</div>
+                        <div id="statPendingAccept" class="stat-value" style="color:#d97706;">0</div>
+                    </div>
+                    <div class="stat-icon" style="background:#fffbeb; color:#d97706;">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">قيد التنفيذ</div>
+                        <div id="statProgress" class="stat-value" style="color:#4f46e5;">0</div>
+                    </div>
+                    <div class="stat-icon" style="background:#eef2ff; color:#4f46e5;">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">مكتملة</div>
+                        <div id="statDone" class="stat-value" style="color:#059669;">0</div>
+                    </div>
+                    <div class="stat-icon" style="background:#ecfdf5; color:#059669;">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">مهام إضافية من الفريق</div>
+                        <div id="statSelfAdded" class="stat-value" style="color:#b45309;">0</div>
+                    </div>
+                    <div class="stat-icon" style="background:#fef3c7; color:#b45309;">
+                        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Filters & View Toolbar -->
+            <section class="toolbar">
+                <div class="toolbar-filters">
+                    <input type="text" id="searchInput" class="form-control search-input" placeholder="ابحث في المهام..." oninput="renderTasks()">
+                    <select id="filterAssignee" class="form-control" onchange="renderTasks()">
+                        <option value="">كل المسؤولين</option>
+                    </select>
+                    <select id="filterStatus" class="form-control" onchange="renderTasks()">
+                        <option value="">كل الحالات</option>
+                        <option value="pending_acceptance">بانتظار القبول</option>
+                        <option value="in_progress">قيد التنفيذ</option>
+                        <option value="completed">مكتملة</option>
+                        <option value="declined">مرفوضة / تحتاج توضيح</option>
+                    </select>
+                    <select id="filterPriority" class="form-control" onchange="renderTasks()">
+                        <option value="">كل الأولويات</option>
+                        <option value="high">عالية</option>
+                        <option value="medium">متوسطة</option>
+                        <option value="low">منخفضة</option>
+                    </select>
+                </div>
+
+                <div id="adminViewToggle" class="view-toggle">
+                    <button type="button" id="btnViewKanban" class="view-btn active" onclick="setView('kanban')">كانبان</button>
+                    <button type="button" id="btnViewList" class="view-btn" onclick="setView('list')">قائمة</button>
+                </div>
+            </section>
+
+            <!-- ==================== MEMBER WORKSPACE ==================== -->
+            <section id="memberWorkspace" class="hidden">
+                <div class="member-section-box pending-box">
+                    <div class="section-head">
+                        <div class="section-title">
+                            <span class="col-dot" style="background:#f59e0b;"></span>
+                            <span>مهام بانتظار القبول</span>
+                            <span id="memberPendingCount" class="col-count">0</span>
+                        </div>
+                        <span style="font-size:0.78rem; color:#92400e; font-weight:700;">اضغط "قبول المهمة" لتنزل مباشرة في مهامك المقبولة</span>
+                    </div>
+                    <div id="memberPendingCards" class="cards-grid"></div>
+                </div>
+
+                <div class="member-section-box">
+                    <div class="section-head">
+                        <div class="section-title">
+                            <span class="col-dot" style="background:#059669;"></span>
+                            <span>مهامي المقبولة / النشطة</span>
+                            <span id="memberActiveCount" class="col-count">0</span>
+                        </div>
+                        <span style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">يمكنك تحديث الحالة (قيد التنفيذ / مكتملة) وإضافة ملاحظات</span>
+                    </div>
+                    <div id="memberActiveCards" class="cards-grid"></div>
+                </div>
+            </section>
+
+            <!-- ==================== ADMIN KANBAN VIEW ==================== -->
+            <section id="kanbanView" class="kanban-grid">
+                <div class="kanban-col">
+                    <div class="col-header">
+                        <div class="col-title">
+                            <span class="col-dot" style="background:#f59e0b;"></span>
+                            <span>بانتظار القبول</span>
+                        </div>
+                        <span id="colCountPending" class="col-count">0</span>
+                    </div>
+                    <div id="colPending" class="task-list-col"></div>
+                </div>
+
+                <div class="kanban-col">
+                    <div class="col-header">
+                        <div class="col-title">
+                            <span class="col-dot" style="background:#4f46e5;"></span>
+                            <span>قيد التنفيذ</span>
+                        </div>
+                        <span id="colCountProgress" class="col-count">0</span>
+                    </div>
+                    <div id="colProgress" class="task-list-col"></div>
+                </div>
+
+                <div class="kanban-col">
+                    <div class="col-header">
+                        <div class="col-title">
+                            <span class="col-dot" style="background:#059669;"></span>
+                            <span>مكتملة</span>
+                        </div>
+                        <span id="colCountDone" class="col-count">0</span>
+                    </div>
+                    <div id="colDone" class="task-list-col"></div>
+                </div>
+            </section>
+
+            <!-- ==================== ADMIN LIST VIEW ==================== -->
+            <section id="listView" class="table-card hidden">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المهمة</th>
+                            <th>التصنيف</th>
+                            <th>المسؤول</th>
+                            <th>الأولوية</th>
+                            <th>الاستحقاق</th>
+                            <th>الحالة / القبول</th>
+                            <th>إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listTableBody"></tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- ==================== TASK MODAL ==================== -->
+    <div id="taskModal" class="modal-overlay hidden">
+        <div class="modal-box fade-in">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">إضافة مهمة جديدة</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeTaskModal()">إغلاق</button>
+            </div>
+            <form id="taskForm" onsubmit="handleSaveTask(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="taskId">
+                    <div class="form-group">
+                        <label class="form-label" for="taskTitle">عنوان المهمة *</label>
+                        <input type="text" id="taskTitle" class="form-control" required placeholder="مثال: صيانة راوتر الطابق الثاني">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="taskDesc">الوصف والتفاصيل</label>
+                        <textarea id="taskDesc" class="form-control" placeholder="اكتب تفاصيل المهمة أو خطوات العمل..."></textarea>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group" id="assigneeFieldGroup">
+                            <label class="form-label" for="taskAssignee">تعيين المسؤول</label>
+                            <select id="taskAssignee" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="taskCategory">التصنيف</label>
+                            <select id="taskCategory" class="form-control">
+                                <option value="شبكات">شبكات</option>
+                                <option value="سيرفرات">سيرفرات</option>
+                                <option value="دعم فني">دعم فني</option>
+                                <option value="أمن سيبراني">أمن سيبراني</option>
+                                <option value="برمجيات">برمجيات</option>
+                                <option value="صيانة أجهزة">صيانة أجهزة</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label class="form-label" for="taskPriority">الأولوية</label>
+                            <select id="taskPriority" class="form-control">
+                                <option value="high">عالية</option>
+                                <option value="medium" selected>متوسطة</option>
+                                <option value="low">منخفضة</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="taskDueDate">تاريخ الاستحقاق</label>
+                            <input type="date" id="taskDueDate" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="form-group" id="statusFieldGroup">
+                        <label class="form-label" for="taskStatus">الحالة الأولية</label>
+                        <select id="taskStatus" class="form-control">
+                            <option value="pending_acceptance">بانتظار القبول</option>
+                            <option value="in_progress">قيد التنفيذ</option>
+                            <option value="completed">مكتملة</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="taskNotes">ملاحظة / تعليق</label>
+                        <input type="text" id="taskNotes" class="form-control" placeholder="ملاحظة اختيارية...">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="taskSubmitBtn">حفظ المهمة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== NOTE / DECLINE MODAL ==================== -->
+    <div id="noteModal" class="modal-overlay hidden">
+        <div class="modal-box fade-in" style="max-width:450px;">
+            <div class="modal-header">
+                <h2 id="noteModalTitle">ملاحظة / تعليق على المهمة</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeNoteModal()">إغلاق</button>
+            </div>
+            <form onsubmit="handleSaveNote(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="noteTaskId">
+                    <input type="hidden" id="noteMode" value="note">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" id="noteLabel" for="noteText">اكتب ملاحظة الإنجاز أو التحديث</label>
+                        <textarea id="noteText" class="form-control" required placeholder="اكتب التفاصيل هنا..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeNoteModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary" id="noteSubmitBtn">حفظ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TEAM MODAL ==================== -->
+    <div id="teamModal" class="modal-overlay hidden">
+        <div class="modal-box fade-in">
+            <div class="modal-header">
+                <h2>إدارة أعضاء فريق الـ IT</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeTeamModal()">إغلاق</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleAddMember(event)" style="background:var(--surface-2); border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:16px;">
+                    <div style="font-size:0.84rem; font-weight:800; margin-bottom:10px;">إضافة عضو جديد وتعيين بيانات دخوله</div>
+                    <div class="grid-2">
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <input type="text" id="newMemberName" class="form-control" required placeholder="الاسم (مثال: محمد)">
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <input type="text" id="newMemberRole" class="form-control" required placeholder="الدور (مثال: شبكات)">
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <input type="text" id="newMemberUsername" class="form-control" required placeholder="اسم المستخدم (مثال: mohammad)">
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <input type="password" id="newMemberPassword" class="form-control" required minlength="4" placeholder="كلمة المرور (4 أحرف+)">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block btn-sm">+ إضافة للفريق</button>
+                </form>
+                <div id="teamListContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PIN / ADMIN CREDENTIALS MODAL ==================== -->
+    <div id="pinModal" class="modal-overlay hidden">
+        <div class="modal-box fade-in" style="max-width:430px;">
+            <div class="modal-header">
+                <h2>تحديث بيانات دخول المدير</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closePinModal()">إغلاق</button>
+            </div>
+            <form onsubmit="handleChangePin(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" for="newAdminUsername">اسم المستخدم الجديد للمدير</label>
+                        <input type="text" id="newAdminUsername" class="form-control" required placeholder="admin">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="newAdminPin">كلمة المرور / رمز PIN الجديد (4 أحرف على الأقل)</label>
+                        <input type="password" id="newAdminPin" class="form-control" minlength="4" maxlength="32" required placeholder="••••••••">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closePinModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ACCOUNTS SETTINGS MODAL (ADMIN + MEMBERS) ==================== -->
+    <div id="accountsModal" class="modal-overlay hidden">
+        <div class="modal-box modal-lg fade-in" style="max-width:720px;">
+            <div class="modal-header">
+                <h2>إعدادات الحسابات والصلاحيات (المدير وأعضاء الفريق)</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeAccountsModal()">إغلاق</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleSaveAdminAccountFromModal(event)" style="background:var(--surface-2); border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:18px;">
+                    <div style="font-size:0.88rem; font-weight:800; margin-bottom:10px;">حساب مدير النظام (الآدمن)</div>
+                    <div class="grid-2" style="gap:10px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" for="accAdminUsername">اسم المستخدم</label>
+                            <input type="text" id="accAdminUsername" class="form-control" required placeholder="admin">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" for="accAdminPassword">كلمة مرور جديدة (اختياري)</label>
+                            <input type="password" id="accAdminPassword" class="form-control" minlength="4" placeholder="اتركها فارغة للإبقاء">
+                        </div>
+                    </div>
+                    <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+                        <button type="submit" class="btn btn-primary btn-sm">حفظ حساب المدير</button>
+                    </div>
+                </form>
+
+                <div style="font-size:0.88rem; font-weight:800; margin-bottom:10px;">حسابات أعضاء الفريق</div>
+                <div id="accountsMembersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CLOUD CONFIG MODAL ==================== -->
+    <div id="cloudConfigModal" class="modal-overlay hidden">
+        <div class="modal-box fade-in" style="max-width:560px;">
+            <div class="modal-header">
+                <h2>إعدادات الربط السحابي (لمشاركة النظام مع الفريق)</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeCloudConfigModal()">إغلاق</button>
+            </div>
+            <form onsubmit="handleSaveCloudConfig(event)">
+                <div class="modal-body">
+                    <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:12px;">
+                        الصق كائن إعدادات المشروع السحابي (JSON) هنا لكي يرى جميع أعضاء الفريق المهام والإشعارات والأرشيف من أجهزتهم عبر الرابط المباشر.
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label" for="cloudAppIdInput">معرّف المساحة / المشروع (App ID)</label>
+                        <input type="text" id="cloudAppIdInput" class="form-control" placeholder="it-team-prod">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" for="cloudConfigJsonInput">إعدادات الربط (JSON)</label>
+                        <textarea id="cloudConfigJsonInput" class="form-control" style="min-height:130px; font-family:monospace; direction:ltr; text-align:left;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger-outline" onclick="clearCloudConfig()">فصل الربط السحابي</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeCloudConfigModal()">إلغاء</button>
+                    <button type="submit" class="btn btn-primary">حفظ وتفعيل المزامنة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== ARCHIVE MODAL ==================== -->
+    <div id="archiveModal" class="modal-overlay hidden">
+        <div class="modal-box modal-lg fade-in">
+            <div class="modal-header">
+                <h2>سجل وأرشيف المهام الدائم</h2>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeArchiveModal()">إغلاق</button>
+            </div>
+            <div class="modal-body">
+                <div class="toolbar" style="margin-bottom:14px; box-shadow:none;">
+                    <div class="toolbar-filters">
+                        <select id="archiveMemberFilter" class="form-control" onchange="renderArchive()">
+                            <option value="">كل الموظفين</option>
+                        </select>
+                        <input type="date" id="archiveDateFilter" class="form-control" onchange="renderArchive()">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="resetArchiveFilters()">عرض الكل</button>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-success btn-sm" onclick="exportArchiveCSV()">تصدير CSV</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">طباعة التقرير</button>
+                    </div>
+                </div>
+                <div id="archivePrintArea">
+                    <div style="margin-bottom:10px; font-weight:800; font-size:0.95rem;">
+                        تقرير أرشيف مهام فريق تقنية المعلومات (IT) — <span id="archiveCountLabel">0</span> مهمة
+                    </div>
+                    <div class="table-card">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>المهمة</th>
+                                    <th>المسؤول</th>
+                                    <th>التصنيف</th>
+                                    <th>الأولوية</th>
+                                    <th>الحالة</th>
+                                    <th>الاستحقاق</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archiveTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastBox"></div>
+
+    <!-- ==================== CORE APP (NON-MODULE FOR SANDBOX COMPATIBILITY) ==================== -->
+    <script>
+        // Register primary UI handlers immediately so inline onclick attributes never throw ReferenceError
+        window.switchLoginTab = function(tab) {
+            const isAdmin = tab === 'admin';
+            const tabAdmin = document.getElementById('tabAdmin');
+            const tabMember = document.getElementById('tabMember');
+            const adminForm = document.getElementById('adminLoginForm');
+            const memberForm = document.getElementById('memberLoginForm');
+            const errBox = document.getElementById('loginError');
+            if (tabAdmin) tabAdmin.classList.toggle('active', isAdmin);
+            if (tabMember) tabMember.classList.toggle('active', !isAdmin);
+            if (adminForm) adminForm.classList.toggle('hidden', !isAdmin);
+            if (memberForm) memberForm.classList.toggle('hidden', isAdmin);
+            if (errBox) errBox.classList.add('hidden');
+        };
+
+        window.togglePasswordVisibility = function(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const isHidden = inp.type === 'password';
+            inp.type = isHidden ? 'text' : 'password';
+            if (btn) btn.textContent = isHidden ? 'إخفاء' : 'إظهار';
+        };
+
+        const AVATAR_CLASSES = ['av-blue', 'av-green', 'av-indigo', 'av-rose', 'av-amber', 'av-purple'];
+        const STORAGE_KEYS = {
+            team: 'it_mgr_v4_team',
+            tasks: 'it_mgr_v4_tasks',
+            notifs: 'it_mgr_v4_notifs',
+            adminCreds: 'it_mgr_v4_admin_creds',
+            cloudConfig: 'it_mgr_v4_cloud_config',
+            cloudAppId: 'it_mgr_v4_cloud_appid'
+        };
+        const CHANNEL_NAME = 'it_task_manager_sync_v4';
+
+        function computePasswordDigest(password) {
+            var str = String(password || '');
+            var h1 = 0x811c9dc5;
+            var h2 = 0x01000193;
+            for (var i = 0; i < str.length; i++) {
+                var code = str.charCodeAt(i);
+                h1 ^= code;
+                h1 = Math.imul(h1, 0x01000193);
+                h2 = (Math.imul(h2, 31) + code) | 0;
+            }
+            return 'dig_' + (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16);
+        }
+
+        const DEFAULT_TEAM = [
+            { id: 'm1', name: 'أحمد', role: 'شبكات وسيرفرات', username: 'ahmad', passwordHash: '', avatarClass: 'av-blue' },
+            { id: 'm2', name: 'سارة', role: 'دعم فني', username: 'sara', passwordHash: '', avatarClass: 'av-green' },
+            { id: 'm3', name: 'خالد', role: 'أمن سيبراني وبرمجيات', username: 'khaled', passwordHash: '', avatarClass: 'av-indigo' }
+        ];
+
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function getDefaultTasks() {
+            const today = getTodayStr();
+            return [
+                {
+                    id: 't1',
+                    title: 'فحص النسخ الاحتياطي للسيرفر الرئيسي',
+                    description: 'التأكد من اكتمال النسخة الاحتياطية اليومية وسلامة قاعدة البيانات.',
+                    assigneeId: 'm1',
+                    category: 'سيرفرات',
+                    priority: 'high',
+                    status: 'pending_acceptance',
+                    acceptedAt: null,
+                    dueDate: today,
+                    notes: '',
+                    addedByMember: false,
+                    createdAt: Date.now() - 3600000
+                },
+                {
+                    id: 't2',
+                    title: 'تحديث نظام الحماية على أجهزة المحاسبة',
+                    description: 'تثبيت آخر تحديث لمضاد الفيروسات وفحص الأجهزة.',
+                    assigneeId: 'm3',
+                    category: 'أمن سيبراني',
+                    priority: 'medium',
+                    status: 'in_progress',
+                    acceptedAt: Date.now() - 3000000,
+                    dueDate: today,
+                    notes: 'تم قبول المهمة والبدء بالأجهزة الثلاثة الأولى',
+                    addedByMember: false,
+                    createdAt: Date.now() - 7200000
+                },
+                {
+                    id: 't3',
+                    title: 'إصلاح طابعة قسم الموارد البشرية',
+                    description: 'تعريف الطابعة على الشبكة ومشاركتها مع الموظفين.',
+                    assigneeId: 'm2',
+                    category: 'دعم فني',
+                    priority: 'low',
+                    status: 'completed',
+                    acceptedAt: Date.now() - 9000000,
+                    dueDate: today,
+                    notes: 'تم الإصلاح وتجربة الطباعة بنجاح',
+                    addedByMember: false,
+                    createdAt: Date.now() - 10800000
+                }
+            ];
+        }
+
+        // State
+        let adminCreds = { username: 'admin', passwordHash: '' };
+        let currentRole = null; // 'admin' | 'member'
+        let currentMember = null;
+        let teamMembers = [];
+        let tasks = [];
+        let notifications = [];
+        let currentView = 'kanban';
+        let broadcastChannel = null;
+
+        // Optional Firebase state (never blocks UI)
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudActive = false;
+        let firestoreMod = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'it-task-manager-v3';
+
+        function safeParse(raw, fallback) {
+            try {
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function saveLocal() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.team, JSON.stringify(teamMembers));
+                localStorage.setItem(STORAGE_KEYS.tasks, JSON.stringify(tasks));
+                localStorage.setItem(STORAGE_KEYS.notifs, JSON.stringify(notifications));
+                localStorage.setItem(STORAGE_KEYS.adminCreds, JSON.stringify(adminCreds));
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'SYNC_ALL', ts: Date.now() });
+                }
+            } catch (e) {
+                console.error('Local save error:', e);
+            }
+        }
+
+        async function loadLocal() {
+            try {
+                const savedCreds = safeParse(localStorage.getItem(STORAGE_KEYS.adminCreds), null);
+                if (savedCreds && savedCreds.username && savedCreds.passwordHash) {
+                    adminCreds = savedCreds;
+                } else {
+                    adminCreds = { username: 'admin', passwordHash: computePasswordDigest('1234') };
+                }
+
+                const tm = safeParse(localStorage.getItem(STORAGE_KEYS.team), null);
+                const tk = safeParse(localStorage.getItem(STORAGE_KEYS.tasks), null);
+                const nf = safeParse(localStorage.getItem(STORAGE_KEYS.notifs), null);
+
+                if (Array.isArray(tm) && tm.length) {
+                    teamMembers = tm;
+                } else {
+                    const defaultPassHash = computePasswordDigest('1234');
+                    teamMembers = DEFAULT_TEAM.map((m, idx) => ({
+                        ...m,
+                        passwordHash: m.passwordHash || (idx === 0 ? defaultPassHash : computePasswordDigest('1111'))
+                    }));
+                }
+
+                // Ensure every member has a username & passwordHash
+                for (let i = 0; i < teamMembers.length; i++) {
+                    if (!teamMembers[i].username) teamMembers[i].username = `member${i + 1}`;
+                    if (!teamMembers[i].passwordHash) teamMembers[i].passwordHash = computePasswordDigest('1111');
+                }
+
+                tasks = Array.isArray(tk) && tk.length ? tk : getDefaultTasks();
+                notifications = Array.isArray(nf) ? nf : [];
+                saveLocal();
+            } catch (e) {
+                teamMembers = [...DEFAULT_TEAM];
+                tasks = getDefaultTasks();
+                notifications = [];
+            }
+        }
+
+        function updateCloudPill(online) {
+            const dot = document.getElementById('cloudDot');
+            const text = document.getElementById('cloudText');
+            if (online) {
+                dot.className = 'status-dot online';
+                text.textContent = 'متصل بالمزامنة السحابية (مباشر)';
+            } else {
+                dot.className = 'status-dot local';
+                text.textContent = 'مزامنة فورية (localStorage + BroadcastChannel)';
+            }
+        }
+
+        function setupCrossTabSync() {
+            try {
+                if (typeof BroadcastChannel !== 'undefined') {
+                    broadcastChannel = new BroadcastChannel(CHANNEL_NAME);
+                    broadcastChannel.onmessage = function() {
+                        if (!isCloudActive) {
+                            loadLocal().then(function() {
+                                populateMemberDropdowns();
+                                if (currentRole) {
+                                    renderTasks();
+                                    renderNotifications();
+                                    renderArchive();
+                                    renderTeamList();
+                                }
+                            });
+                        }
+                    };
+                }
+                window.addEventListener('storage', function(e) {
+                    if (!isCloudActive && Object.values(STORAGE_KEYS).indexOf(e.key) !== -1) {
+                        try {
+                            loadLocal().then(function() {
+                                populateMemberDropdowns();
+                                if (currentRole) {
+                                    renderTasks();
+                                    renderNotifications();
+                                    renderArchive();
+                                    renderTeamList();
+                                }
+                            });
+                        } catch (err) {
+                            console.warn('Storage sync error:', err);
+                        }
+                    }
+                });
+            } catch (err) {
+                console.warn('Cross-tab sync unavailable:', err);
+            }
+        }
+
+        async function initFirebaseIfAvailable() {
+            let rawConfig = '';
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    rawConfig = typeof __firebase_config === 'string' ? __firebase_config : JSON.stringify(__firebase_config);
+                } else {
+                    rawConfig = localStorage.getItem(STORAGE_KEYS.cloudConfig) || '';
+                    const savedAppId = (localStorage.getItem(STORAGE_KEYS.cloudAppId) || '').trim();
+                    if (savedAppId) appId = savedAppId;
+                }
+                if (!rawConfig) return false;
+                const config = JSON.parse(rawConfig);
+                if (!config || !config.apiKey || !config.projectId) return false;
+
+                if (typeof window.__firebaseApp !== 'undefined' && typeof window.__firestoreDb !== 'undefined') {
+                    db = window.__firestoreDb;
+                    isCloudActive = true;
+                    updateCloudPill(true);
+                    startCloudListeners();
+                    return true;
+                }
+
+                // Dynamic ESM load for browser-hosted deployments (GitHub Pages / Netlify / Cloudflare)
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                    import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+                ]);
+                firestoreMod = fsMod;
+                const fbApp = appMod.initializeApp(config);
+                auth = authMod.getAuth(fbApp);
+                await authMod.signInAnonymously(auth);
+                currentUser = auth.currentUser;
+                db = fsMod.getFirestore(fbApp);
+                isCloudActive = true;
+                updateCloudPill(true);
+                startCloudListeners();
+                return true;
+            } catch (err) {
+                console.warn('Firebase fallback to localStorage:', err);
+                isCloudActive = false;
+                updateCloudPill(false);
+                return false;
+            }
+        }
+
+        function startCloudListeners() {
+            if (!db || !currentUser || !firestoreMod) return;
+            const { collection, onSnapshot } = firestoreMod;
+            try {
+                const teamCol = collection(db, 'artifacts', appId, 'public', 'data', 'team');
+                onSnapshot(teamCol, (snap) => {
+                    const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (items.length) {
+                        teamMembers = items;
+                        populateMemberDropdowns();
+                        if (currentRole) renderTeamList();
+                    }
+                });
+
+                const tasksCol = collection(db, 'artifacts', appId, 'public', 'data', 'tasks');
+                onSnapshot(tasksCol, (snap) => {
+                    tasks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (currentRole) {
+                        renderTasks();
+                        renderArchive();
+                    }
+                });
+
+                const notifsCol = collection(db, 'artifacts', appId, 'public', 'data', 'notifications');
+                onSnapshot(notifsCol, (snap) => {
+                    notifications = snap.docs
+                        .map(d => ({ id: d.id, ...d.data() }))
+                        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    if (currentRole) renderNotifications();
+                });
+            } catch (err) {
+                console.warn('Cloud listeners fallback:', err);
+            }
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            if (!box) return;
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.textContent = msg;
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 3500);
+        }
+
+        function getMemberById(id) {
+            return teamMembers.find(m => m.id === id) || { name: 'غير معين', role: '', avatarClass: 'av-blue' };
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '—';
+            const d = new Date(dateStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return dateStr;
+            return d.toLocaleDateString('ar-EG', { month: 'short', day: 'numeric' });
+        }
+
+        function formatTimeAgo(ts) {
+            const diff = Math.max(0, Math.floor((Date.now() - (ts || Date.now())) / 1000));
+            if (diff < 60) return 'الآن';
+            if (diff < 3600) return `منذ ${Math.floor(diff / 60)} دقيقة`;
+            if (diff < 86400) return `منذ ${Math.floor(diff / 3600)} ساعة`;
+            return `منذ ${Math.floor(diff / 86400)} يوم`;
+        }
+
+        function statusBadge(t) {
+            if (t.status === 'completed') return '<span class="badge badge-accepted">مكتملة</span>';
+            if (t.status === 'in_progress') {
+                return t.acceptedAt
+                    ? '<span class="badge badge-accepted">قيد التنفيذ (مقبولة)</span>'
+                    : '<span class="badge badge-cat">قيد التنفيذ</span>';
+            }
+            if (t.status === 'declined') return '<span class="badge badge-declined">مرفوضة / توضيح</span>';
+            return '<span class="badge badge-await">بانتظار القبول</span>';
+        }
+
+        function showLoginError(msg) {
+            document.getElementById('loginErrorMsg').textContent = msg;
+            document.getElementById('loginError').classList.remove('hidden');
+        }
+
+        window.handleAdminLogin = async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('adminUsernameInput').value.trim().toLowerCase();
+            const pin = document.getElementById('adminPinInput').value.trim();
+            const pinHash = computePasswordDigest(pin);
+            if (username === String(adminCreds.username || 'admin').toLowerCase() && pinHash === adminCreds.passwordHash) {
+                currentRole = 'admin';
+                currentMember = null;
+                document.getElementById('loginError').classList.add('hidden');
+                enterMainApp();
+            } else {
+                showLoginError('اسم المستخدم أو كلمة المرور الخاصة بالمدير غير صحيحة.');
+            }
+        };
+
+        window.handleMemberLogin = async function(e) {
+            e.preventDefault();
+            const username = document.getElementById('memberUsernameInput').value.trim().toLowerCase();
+            const password = document.getElementById('memberPasswordInput').value.trim();
+            const passHash = computePasswordDigest(password);
+            const member = teamMembers.find(
+                m => String(m.username || '').toLowerCase() === username && m.passwordHash === passHash
+            );
+            if (!member) {
+                showLoginError('اسم المستخدم أو كلمة المرور غير صحيحة.');
+                return;
+            }
+            currentRole = 'member';
+            currentMember = member;
+            document.getElementById('loginError').classList.add('hidden');
+            enterMainApp();
+        };
+
+        window.logoutToLogin = function() {
+            currentRole = null;
+            currentMember = null;
+            document.getElementById('adminPinInput').value = '';
+            document.getElementById('memberPasswordInput').value = '';
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            closeNotificationsPanel();
+        };
+
+        function enterMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+
+            const isAdmin = currentRole === 'admin';
+            const roleBadge = document.getElementById('roleBadge');
+            roleBadge.className = `role-badge ${isAdmin ? 'role-admin' : 'role-member'}`;
+            roleBadge.textContent = isAdmin
+                ? `مدير IT (${adminCreds.username})`
+                : `عضو فريق: ${currentMember.name} (${currentMember.role})`;
+
+            document.getElementById('btnArchive').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btnTeam').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btnPinSettings').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btnAccountsSettings').classList.toggle('hidden', !isAdmin);
+            document.getElementById('btnCloudSettings').classList.toggle('hidden', !isAdmin);
+            document.getElementById('adminViewToggle').classList.toggle('hidden', !isAdmin);
+            document.getElementById('memberBanner').classList.toggle('hidden', isAdmin);
+            document.getElementById('memberWorkspace').classList.toggle('hidden', isAdmin);
+            document.getElementById('btnPrimaryAddText').textContent = isAdmin ? 'مهمة جديدة' : 'مهمة إضافية';
+
+            const filterAssignee = document.getElementById('filterAssignee');
+            if (isAdmin) {
+                filterAssignee.classList.remove('hidden');
+                filterAssignee.value = '';
+            } else {
+                filterAssignee.classList.add('hidden');
+                filterAssignee.value = currentMember.id;
+            }
+
+            if (!isAdmin) {
+                document.getElementById('memberAvatar').textContent = currentMember.name.charAt(0);
+                document.getElementById('memberGreeting').textContent = `أهلاً بك، ${currentMember.name}`;
+                document.getElementById('kanbanView').classList.add('hidden');
+                document.getElementById('listView').classList.add('hidden');
+            } else {
+                setView(currentView);
+            }
+
+            populateMemberDropdowns();
+            renderTasks();
+            renderNotifications();
+            renderArchive();
+        }
+
+        function populateMemberDropdowns() {
+            const filterAssignee = document.getElementById('filterAssignee');
+            const taskAssignee = document.getElementById('taskAssignee');
+            const archiveFilter = document.getElementById('archiveMemberFilter');
+
+            const prevFilter = filterAssignee.value;
+            filterAssignee.innerHTML = '<option value="">كل المسؤولين</option>' +
+                teamMembers.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            if (prevFilter) filterAssignee.value = prevFilter;
+
+            taskAssignee.innerHTML = teamMembers
+                .map(m => `<option value="${m.id}">${escapeHtml(m.name)} — ${escapeHtml(m.role)}</option>`)
+                .join('');
+
+            const prevArchive = archiveFilter.value;
+            archiveFilter.innerHTML = '<option value="">كل الموظفين</option>' +
+                teamMembers.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            if (prevArchive) archiveFilter.value = prevArchive;
+
+            document.getElementById('teamCountBadge').textContent = teamMembers.length;
+        }
+
+        window.setView = function(view) {
+            if (currentRole !== 'admin') return;
+            currentView = view;
+            document.getElementById('btnViewKanban').classList.toggle('active', view === 'kanban');
+            document.getElementById('btnViewList').classList.toggle('active', view === 'list');
+            document.getElementById('kanbanView').classList.toggle('hidden', view !== 'kanban');
+            document.getElementById('listView').classList.toggle('hidden', view !== 'list');
+            renderTasks();
+        };
+
+        function getFilteredTasks() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const assignee = currentRole === 'member' ? currentMember.id : document.getElementById('filterAssignee').value;
+            const status = document.getElementById('filterStatus').value;
+            const priority = document.getElementById('filterPriority').value;
+
+            return tasks.filter(t => {
+                if (assignee && t.assigneeId !== assignee) return false;
+                if (status && t.status !== status) return false;
+                if (priority && t.priority !== priority) return false;
+                if (q) {
+                    const hay = `${t.title} ${t.description || ''} ${t.category || ''} ${t.notes || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function updateStats(sourceTasks) {
+            document.getElementById('statTotal').textContent = sourceTasks.length;
+            document.getElementById('statPendingAccept').textContent = sourceTasks.filter(t => t.status === 'pending_acceptance').length;
+            document.getElementById('statProgress').textContent = sourceTasks.filter(t => t.status === 'in_progress').length;
+            document.getElementById('statDone').textContent = sourceTasks.filter(t => t.status === 'completed').length;
+            document.getElementById('statSelfAdded').textContent = sourceTasks.filter(t => t.addedByMember).length;
+        }
+
+        function renderTaskCard(t, options = {}) {
+            const member = getMemberById(t.assigneeId);
+            const prioMap = {
+                high: ['badge-high', 'عالية'],
+                medium: ['badge-medium', 'متوسطة'],
+                low: ['badge-low', 'منخفضة']
+            };
+            const [prioClass, prioLabel] = prioMap[t.priority] || prioMap.medium;
+            const isAdmin = currentRole === 'admin';
+            const isPendingAccept = t.status === 'pending_acceptance';
+            const isDeclined = t.status === 'declined';
+
+            let cardClass = 'task-card';
+            if (isPendingAccept) cardClass += ' awaiting';
+            else if (t.acceptedAt) cardClass += ' accepted-card';
+            else if (isDeclined) cardClass += ' declined-card';
+
+            const acceptSection = (!isAdmin && (isPendingAccept || isDeclined)) ? `
+                <div class="accept-bar">
+                    <button type="button" class="btn btn-success btn-sm" style="flex:1;" onclick="acceptTask('${t.id}')">قبول المهمة</button>
+                    ${isPendingAccept ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="openDeclineModal('${t.id}')">رفض / توضيح</button>` : ''}
+                </div>
+            ` : '';
+
+            const statusControl = (!isAdmin && (isPendingAccept || isDeclined))
+                ? `<span class="badge badge-await">${isDeclined ? 'بانتظار رد المدير' : 'اقبل المهمة للبدء'}</span>`
+                : `
+                    <select class="status-select" onchange="changeTaskStatus('${t.id}', this.value)">
+                        <option value="pending_acceptance" ${t.status === 'pending_acceptance' ? 'selected' : ''}>بانتظار القبول</option>
+                        <option value="in_progress" ${t.status === 'in_progress' ? 'selected' : ''}>قيد التنفيذ</option>
+                        <option value="completed" ${t.status === 'completed' ? 'selected' : ''}>مكتملة</option>
+                        ${isAdmin ? `<option value="declined" ${t.status === 'declined' ? 'selected' : ''}>مرفوضة</option>` : ''}
+                    </select>
+                `;
+
+            return `
+                <div class="${cardClass}">
+                    <div class="task-badges">
+                        <span class="badge ${prioClass}">${prioLabel}</span>
+                        <span class="badge badge-cat">${escapeHtml(t.category || 'عام')}</span>
+                        ${statusBadge(t)}
+                        ${t.addedByMember ? '<span class="badge badge-self">مضافة من العضو</span>' : ''}
+                    </div>
+                    <div class="task-title">${escapeHtml(t.title)}</div>
+                    ${t.description ? `<div class="task-desc">${escapeHtml(t.description)}</div>` : ''}
+                    ${t.notes ? `<div class="task-note">ملاحظة: ${escapeHtml(t.notes)}</div>` : ''}
+                    <div class="task-meta">
+                        <span class="assignee-chip">
+                            <span class="avatar-sm ${member.avatarClass || 'av-blue'}">${escapeHtml(member.name.charAt(0))}</span>
+                            ${escapeHtml(member.name)}
+                        </span>
+                        <span>${formatDate(t.dueDate)}</span>
+                    </div>
+                    ${acceptSection}
+                    <div class="task-actions">
+                        ${statusControl}
+                        <div style="display:flex; gap:5px;">
+                            ${!isAdmin ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openNoteModal('${t.id}')">ملاحظة</button>` : ''}
+                            ${isAdmin ? `
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openTaskModal('${t.id}')">تعديل</button>
+                                <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteTask('${t.id}')">حذف</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.renderTasks = function() {
+            const scopedTasks = currentRole === 'member'
+                ? tasks.filter(t => t.assigneeId === currentMember.id)
+                : tasks;
+            updateStats(scopedTasks);
+
+            const filtered = getFilteredTasks();
+
+            if (currentRole === 'member') {
+                const pendingTasks = filtered.filter(t => t.status === 'pending_acceptance' || t.status === 'declined');
+                const activeTasks = filtered.filter(t => t.status === 'in_progress' || t.status === 'completed');
+
+                document.getElementById('memberPendingCount').textContent = pendingTasks.length;
+                document.getElementById('memberActiveCount').textContent = activeTasks.length;
+
+                document.getElementById('memberPendingCards').innerHTML = pendingTasks.length
+                    ? pendingTasks.map(t => renderTaskCard(t)).join('')
+                    : '<div class="empty-state" style="grid-column:1/-1;">لا توجد مهام جديدة بانتظار قبولك حالياً.</div>';
+
+                document.getElementById('memberActiveCards').innerHTML = activeTasks.length
+                    ? activeTasks.map(t => renderTaskCard(t)).join('')
+                    : '<div class="empty-state" style="grid-column:1/-1;">لا توجد مهام مقبولة أو نشطة بعد. اقبل مهمة من القسم بالأعلى لتبدأ.</div>';
+                return;
+            }
+
+            const pendingCol = filtered.filter(t => t.status === 'pending_acceptance' || t.status === 'declined');
+            const progressCol = filtered.filter(t => t.status === 'in_progress');
+            const doneCol = filtered.filter(t => t.status === 'completed');
+
+            document.getElementById('colCountPending').textContent = pendingCol.length;
+            document.getElementById('colCountProgress').textContent = progressCol.length;
+            document.getElementById('colCountDone').textContent = doneCol.length;
+
+            document.getElementById('colPending').innerHTML = pendingCol.length
+                ? pendingCol.map(t => renderTaskCard(t)).join('')
+                : '<div class="empty-state">لا توجد مهام بانتظار القبول</div>';
+            document.getElementById('colProgress').innerHTML = progressCol.length
+                ? progressCol.map(t => renderTaskCard(t)).join('')
+                : '<div class="empty-state">لا توجد مهام قيد التنفيذ</div>';
+            document.getElementById('colDone').innerHTML = doneCol.length
+                ? doneCol.map(t => renderTaskCard(t)).join('')
+                : '<div class="empty-state">لا توجد مهام مكتملة</div>';
+
+            const tbody = document.getElementById('listTableBody');
+            tbody.innerHTML = filtered.length ? filtered.map(t => {
+                const m = getMemberById(t.assigneeId);
+                const prioMap = { high: ['badge-high', 'عالية'], medium: ['badge-medium', 'متوسطة'], low: ['badge-low', 'منخفضة'] };
+                const [pClass, pLabel] = prioMap[t.priority] || prioMap.medium;
+                return `
+                    <tr>
+                        <td>
+                            <div style="font-weight:800;">${escapeHtml(t.title)}</div>
+                            ${t.addedByMember ? '<span class="badge badge-self" style="margin-top:3px;">مضافة من العضو</span>' : ''}
+                        </td>
+                        <td>${escapeHtml(t.category || 'عام')}</td>
+                        <td>${escapeHtml(m.name)}</td>
+                        <td><span class="badge ${pClass}">${pLabel}</span></td>
+                        <td>${formatDate(t.dueDate)}</td>
+                        <td>${statusBadge(t)}</td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="openTaskModal('${t.id}')">تعديل</button>
+                                <button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteTask('${t.id}')">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="7" class="empty-state">لا توجد مهام مطابقة للبحث</td></tr>';
+        };
+
+        // Task Acceptance (Member)
+        window.acceptTask = async function(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            const actorName = currentMember ? currentMember.name : 'العضو';
+            const acceptedAt = Date.now();
+
+            task.status = 'in_progress';
+            task.acceptedAt = acceptedAt;
+            task.notes = task.notes ? `${task.notes} | تم القبول بواسطة ${actorName}` : `تم قبول المهمة بواسطة ${actorName}`;
+
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, updateDoc } = firestoreMod;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', taskId), {
+                    status: 'in_progress',
+                    acceptedAt,
+                    notes: task.notes
+                });
+            } else {
+                saveLocal();
+            }
+
+            await pushNotification(`قبل ${actorName} المهمة: "${task.title}" وأصبحت قيد التنفيذ.`, 'admin');
+            renderTasks();
+            renderArchive();
+            showToast('تم قبول المهمة وإضافتها إلى مهامك النشطة');
+        };
+
+        window.openDeclineModal = function(taskId) {
+            document.getElementById('noteTaskId').value = taskId;
+            document.getElementById('noteMode').value = 'decline';
+            document.getElementById('noteModalTitle').textContent = 'رفض المهمة / طلب توضيح';
+            document.getElementById('noteLabel').textContent = 'اكتب سبب الرفض أو التوضيح المطلوب من المدير';
+            document.getElementById('noteSubmitBtn').textContent = 'إرسال للمدير';
+            document.getElementById('noteText').value = '';
+            document.getElementById('noteModal').classList.remove('hidden');
+        };
+
+        // Task Modal
+        window.openTaskModal = function(taskId = null) {
+            const isAdmin = currentRole === 'admin';
+            document.getElementById('taskForm').reset();
+            document.getElementById('taskId').value = '';
+            document.getElementById('taskDueDate').value = getTodayStr();
+
+            if (taskId) {
+                const t = tasks.find(x => x.id === taskId);
+                if (!t) return;
+                document.getElementById('taskModalTitle').textContent = 'تعديل المهمة';
+                document.getElementById('taskId').value = t.id;
+                document.getElementById('taskTitle').value = t.title;
+                document.getElementById('taskDesc').value = t.description || '';
+                document.getElementById('taskAssignee').value = t.assigneeId;
+                document.getElementById('taskCategory').value = t.category || 'دعم فني';
+                document.getElementById('taskPriority').value = t.priority || 'medium';
+                document.getElementById('taskDueDate').value = t.dueDate || getTodayStr();
+                document.getElementById('taskStatus').value = t.status || 'pending_acceptance';
+                document.getElementById('taskNotes').value = t.notes || '';
+                document.getElementById('assigneeFieldGroup').classList.remove('hidden');
+                document.getElementById('statusFieldGroup').classList.remove('hidden');
+            } else if (isAdmin) {
+                document.getElementById('taskModalTitle').textContent = 'إضافة مهمة جديدة للفريق';
+                document.getElementById('taskStatus').value = 'pending_acceptance';
+                document.getElementById('assigneeFieldGroup').classList.remove('hidden');
+                document.getElementById('statusFieldGroup').classList.remove('hidden');
+            } else {
+                document.getElementById('taskModalTitle').textContent = 'تسجيل مهمة إضافية قمت بها';
+                document.getElementById('taskAssignee').value = currentMember.id;
+                document.getElementById('taskStatus').value = 'completed';
+                document.getElementById('assigneeFieldGroup').classList.add('hidden');
+                document.getElementById('statusFieldGroup').classList.add('hidden');
+            }
+            document.getElementById('taskModal').classList.remove('hidden');
+        };
+
+        window.closeTaskModal = function() {
+            document.getElementById('taskModal').classList.add('hidden');
+        };
+
+        window.handleSaveTask = async function(e) {
+            e.preventDefault();
+            const isAdmin = currentRole === 'admin';
+            const id = document.getElementById('taskId').value;
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDesc').value.trim();
+            const assigneeId = isAdmin ? document.getElementById('taskAssignee').value : currentMember.id;
+            const category = document.getElementById('taskCategory').value;
+            const priority = document.getElementById('taskPriority').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            const status = isAdmin ? document.getElementById('taskStatus').value : 'completed';
+            const notes = document.getElementById('taskNotes').value.trim();
+
+            if (id) {
+                const existing = tasks.find(t => t.id === id);
+                const acceptedAt = (status === 'in_progress' || status === 'completed')
+                    ? (existing?.acceptedAt || Date.now())
+                    : null;
+                const updated = { ...existing, title, description, assigneeId, category, priority, dueDate, status, acceptedAt, notes };
+                tasks = tasks.map(t => t.id === id ? updated : t);
+                if (isCloudActive && db && firestoreMod) {
+                    const { doc, setDoc } = firestoreMod;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', id), updated);
+                } else {
+                    saveLocal();
+                }
+                showToast('تم تحديث المهمة');
+            } else {
+                const newId = 't_' + Date.now();
+                const addedByMember = !isAdmin;
+                const newTask = {
+                    id: newId,
+                    title,
+                    description,
+                    assigneeId,
+                    category,
+                    priority,
+                    dueDate,
+                    status,
+                    acceptedAt: addedByMember || status !== 'pending_acceptance' ? Date.now() : null,
+                    notes,
+                    addedByMember,
+                    createdAt: Date.now()
+                };
+                tasks.unshift(newTask);
+                if (isCloudActive && db && firestoreMod) {
+                    const { doc, setDoc } = firestoreMod;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', newId), newTask);
+                } else {
+                    saveLocal();
+                }
+
+                if (addedByMember) {
+                    await pushNotification(`أضاف ${currentMember.name} مهمة إضافية: "${title}"`, 'admin');
+                    showToast('تم تسجيل المهمة الإضافية وإشعار المدير');
+                } else {
+                    const m = getMemberById(assigneeId);
+                    await pushNotification(`مهمة جديدة بانتظار قبولك: "${title}"`, assigneeId);
+                    showToast(`تم إرسال المهمة إلى ${m.name} بانتظار القبول`);
+                }
+            }
+
+            closeTaskModal();
+            renderTasks();
+            renderArchive();
+        };
+
+        window.changeTaskStatus = async function(taskId, newStatus) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            task.status = newStatus;
+            if ((newStatus === 'in_progress' || newStatus === 'completed') && !task.acceptedAt) {
+                task.acceptedAt = Date.now();
+            }
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, updateDoc } = firestoreMod;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', taskId), {
+                    status: newStatus,
+                    acceptedAt: task.acceptedAt
+                });
+            } else {
+                saveLocal();
+            }
+            const actor = currentRole === 'admin' ? 'المدير' : currentMember.name;
+            const labelMap = { pending_acceptance: 'بانتظار القبول', in_progress: 'قيد التنفيذ', completed: 'مكتملة', declined: 'مرفوضة' };
+            await pushNotification(`غيّر ${actor} حالة "${task.title}" إلى ${labelMap[newStatus] || newStatus}`, currentRole === 'admin' ? task.assigneeId : 'admin');
+            renderTasks();
+            renderArchive();
+            showToast('تم تحديث حالة المهمة');
+        };
+
+        window.deleteTask = async function(taskId) {
+            if (currentRole !== 'admin') return;
+            tasks = tasks.filter(t => t.id !== taskId);
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, deleteDoc } = firestoreMod;
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', taskId));
+            } else {
+                saveLocal();
+            }
+            renderTasks();
+            renderArchive();
+            showToast('تم حذف المهمة');
+        };
+
+        // Note / Decline Modal
+        window.openNoteModal = function(taskId) {
+            const t = tasks.find(x => x.id === taskId);
+            if (!t) return;
+            document.getElementById('noteTaskId').value = taskId;
+            document.getElementById('noteMode').value = 'note';
+            document.getElementById('noteModalTitle').textContent = 'ملاحظة / تعليق على المهمة';
+            document.getElementById('noteLabel').textContent = 'اكتب ملاحظة الإنجاز أو التحديث';
+            document.getElementById('noteSubmitBtn').textContent = 'حفظ الملاحظة';
+            document.getElementById('noteText').value = t.notes || '';
+            document.getElementById('noteModal').classList.remove('hidden');
+        };
+
+        window.closeNoteModal = function() {
+            document.getElementById('noteModal').classList.add('hidden');
+        };
+
+        window.handleSaveNote = async function(e) {
+            e.preventDefault();
+            const taskId = document.getElementById('noteTaskId').value;
+            const mode = document.getElementById('noteMode').value;
+            const text = document.getElementById('noteText').value.trim();
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const actor = currentMember ? currentMember.name : 'المدير';
+            if (mode === 'decline') {
+                task.status = 'declined';
+                task.acceptedAt = null;
+                task.notes = `سبب الرفض/التوضيح (${actor}): ${text}`;
+            } else {
+                task.notes = text;
+            }
+
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, updateDoc } = firestoreMod;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'tasks', taskId), {
+                    status: task.status,
+                    acceptedAt: task.acceptedAt,
+                    notes: task.notes
+                });
+            } else {
+                saveLocal();
+            }
+
+            const msg = mode === 'decline'
+                ? `رفض ${actor} المهمة "${task.title}": ${text}`
+                : `أضاف ${actor} ملاحظة على "${task.title}"`;
+            await pushNotification(msg, 'admin');
+            closeNoteModal();
+            renderTasks();
+            renderArchive();
+            showToast(mode === 'decline' ? 'تم إرسال الرفض للمدير' : 'تم حفظ الملاحظة');
+        };
+
+        // Team Management
+        window.openTeamModal = function() {
+            if (currentRole !== 'admin') return;
+            renderTeamList();
+            document.getElementById('teamModal').classList.remove('hidden');
+        };
+
+        window.closeTeamModal = function() {
+            document.getElementById('teamModal').classList.add('hidden');
+        };
+
+        function renderTeamList() {
+            const box = document.getElementById('teamListContainer');
+            box.innerHTML = teamMembers.map(m => `
+                <div class="member-row">
+                    <div class="member-info">
+                        <span class="avatar-sm ${m.avatarClass || 'av-blue'}">${escapeHtml(m.name.charAt(0))}</span>
+                        <div>
+                            <div style="font-weight:800; font-size:0.88rem;">${escapeHtml(m.name)}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(m.role)} • يوزر: <code>${escapeHtml(m.username || '')}</code></div>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openAccountsModal()">إدارة الحساب</button>
+                        ${teamMembers.length > 1 ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="deleteMember('${m.id}')">إزالة</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.handleAddMember = async function(e) {
+            e.preventDefault();
+            const name = document.getElementById('newMemberName').value.trim();
+            const role = document.getElementById('newMemberRole').value.trim();
+            const username = document.getElementById('newMemberUsername').value.trim().toLowerCase();
+            const password = document.getElementById('newMemberPassword').value.trim();
+
+            if (!name || !role || !username || password.length < 4) return;
+            if (username === String(adminCreds.username || 'admin').toLowerCase() || teamMembers.some(m => String(m.username || '').toLowerCase() === username)) {
+                showToast('اسم المستخدم محجوز أو مستخدم مسبقاً');
+                return;
+            }
+
+            const id = 'm_' + Date.now();
+            const member = {
+                id,
+                name,
+                role,
+                username,
+                passwordHash: computePasswordDigest(password),
+                avatarClass: AVATAR_CLASSES[teamMembers.length % AVATAR_CLASSES.length]
+            };
+            teamMembers.push(member);
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, setDoc } = firestoreMod;
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'team', id), member);
+            } else {
+                saveLocal();
+            }
+            document.getElementById('newMemberName').value = '';
+            document.getElementById('newMemberRole').value = '';
+            document.getElementById('newMemberUsername').value = '';
+            document.getElementById('newMemberPassword').value = '';
+            populateMemberDropdowns();
+            renderTeamList();
+            renderAccountsMembersList();
+            showToast(`تمت إضافة ${name} وتعيين بيانات دخوله`);
+        };
+
+        window.deleteMember = async function(memberId) {
+            if (currentRole !== 'admin') return;
+            teamMembers = teamMembers.filter(m => m.id !== memberId);
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, deleteDoc } = firestoreMod;
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'team', memberId));
+            } else {
+                saveLocal();
+            }
+            populateMemberDropdowns();
+            renderTeamList();
+            renderAccountsMembersList();
+            showToast('تمت إزالة العضو من الفريق');
+        };
+
+        // Admin PIN / Credentials Modal
+        window.openPinModal = function() {
+            if (currentRole !== 'admin') return;
+            document.getElementById('newAdminUsername').value = adminCreds.username || 'admin';
+            document.getElementById('newAdminPin').value = '';
+            document.getElementById('pinModal').classList.remove('hidden');
+        };
+
+        window.closePinModal = function() {
+            document.getElementById('pinModal').classList.add('hidden');
+        };
+
+        window.handleChangePin = async function(e) {
+            e.preventDefault();
+            const nextUser = (document.getElementById('newAdminUsername').value || '').trim().toLowerCase();
+            const nextPin = (document.getElementById('newAdminPin').value || '').trim();
+            if (!nextUser || nextPin.length < 4) {
+                showToast('أدخل اسم مستخدم وكلمة مرور لا تقل عن 4 أحرف');
+                return;
+            }
+            if (teamMembers.some(m => String(m.username || '').toLowerCase() === nextUser)) {
+                showToast('اسم المستخدم مستخدم من قِبل عضو فريق');
+                return;
+            }
+            adminCreds = {
+                username: nextUser,
+                passwordHash: computePasswordDigest(nextPin)
+            };
+            saveLocal();
+            document.getElementById('roleBadge').textContent = `مدير IT (${adminCreds.username})`;
+            closePinModal();
+            showToast('تم تحديث بيانات دخول المدير');
+        };
+
+        // Cloud Config Modal
+        window.openCloudConfigModal = function() {
+            if (currentRole !== 'admin') return;
+            document.getElementById('cloudAppIdInput').value = localStorage.getItem(STORAGE_KEYS.cloudAppId) || appId;
+            document.getElementById('cloudConfigJsonInput').value = localStorage.getItem(STORAGE_KEYS.cloudConfig) || '';
+            document.getElementById('cloudConfigModal').classList.remove('hidden');
+        };
+
+        window.closeCloudConfigModal = function() {
+            document.getElementById('cloudConfigModal').classList.add('hidden');
+        };
+
+        window.handleSaveCloudConfig = async function(e) {
+            e.preventDefault();
+            const nextAppId = (document.getElementById('cloudAppIdInput').value || '').trim() || 'it-task-manager-v3';
+            const rawJson = (document.getElementById('cloudConfigJsonInput').value || '').trim();
+            try {
+                const parsed = JSON.parse(rawJson);
+                if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                    showToast('يرجى إدخال إعدادات صحيحة تحتوي على apiKey و projectId');
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEYS.cloudAppId, nextAppId);
+                localStorage.setItem(STORAGE_KEYS.cloudConfig, JSON.stringify(parsed));
+                appId = nextAppId;
+                const ok = await initFirebaseIfAvailable();
+                closeCloudConfigModal();
+                showToast(ok ? 'تم تفعيل المزامنة السحابية بنجاح' : 'تم حفظ الإعدادات؛ تحقق من الاتصال بالإنترنت');
+            } catch {
+                showToast('صيغة JSON غير صحيحة');
+            }
+        };
+
+        window.clearCloudConfig = function() {
+            localStorage.removeItem(STORAGE_KEYS.cloudConfig);
+            localStorage.removeItem(STORAGE_KEYS.cloudAppId);
+            isCloudActive = false;
+            updateCloudPill(false);
+            closeCloudConfigModal();
+            showToast('تم فصل الربط السحابي والعودة للمزامنة المحلية');
+        };
+
+        // Accounts Settings Modal (Admin + All Team Members)
+        window.openAccountsModal = function() {
+            if (currentRole !== 'admin') return;
+            document.getElementById('accAdminUsername').value = adminCreds.username || 'admin';
+            document.getElementById('accAdminPassword').value = '';
+            renderAccountsMembersList();
+            document.getElementById('accountsModal').classList.remove('hidden');
+        };
+
+        window.closeAccountsModal = function() {
+            document.getElementById('accountsModal').classList.add('hidden');
+        };
+
+        window.handleSaveAdminAccountFromModal = async function(e) {
+            e.preventDefault();
+            const nextUser = document.getElementById('accAdminUsername').value.trim().toLowerCase();
+            const nextPass = document.getElementById('accAdminPassword').value.trim();
+            if (!nextUser) return;
+            if (teamMembers.some(m => String(m.username || '').toLowerCase() === nextUser)) {
+                showToast('اسم المستخدم مستخدم من قِبل عضو فريق');
+                return;
+            }
+            if (nextPass && nextPass.length < 4) {
+                showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+                return;
+            }
+            adminCreds = {
+                username: nextUser,
+                passwordHash: nextPass ? computePasswordDigest(nextPass) : adminCreds.passwordHash
+            };
+            saveLocal();
+            document.getElementById('accAdminPassword').value = '';
+            document.getElementById('roleBadge').textContent = `مدير IT (${adminCreds.username})`;
+            showToast('تم تحديث حساب المدير بنجاح');
+        };
+
+        function renderAccountsMembersList() {
+            const box = document.getElementById('accountsMembersList');
+            if (!box) return;
+            box.innerHTML = teamMembers.map(m => `
+                <div class="member-row" style="align-items:flex-end;">
+                    <div style="flex:1; min-width:220px;">
+                        <div style="font-weight:800; font-size:0.88rem; margin-bottom:6px;">
+                            ${escapeHtml(m.name)} <span style="color:var(--text-muted); font-weight:600;">(${escapeHtml(m.role)})</span>
+                        </div>
+                        <div class="grid-2" style="gap:8px;">
+                            <div>
+                                <label class="form-label" style="font-size:0.74rem; margin-bottom:3px;">اسم المستخدم</label>
+                                <input type="text" id="accUser_${m.id}" class="form-control" value="${escapeHtml(m.username || '')}" style="padding:7px 10px; font-size:0.82rem;">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:0.74rem; margin-bottom:3px;">كلمة مرور جديدة (اختياري)</label>
+                                <input type="password" id="accPass_${m.id}" class="form-control" minlength="4" placeholder="اتركها فارغة للإبقاء" style="padding:7px 10px; font-size:0.82rem;">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-success btn-sm" onclick="saveMemberAccountFromModal('${m.id}')">حفظ</button>
+                </div>
+            `).join('');
+        }
+
+        window.saveMemberAccountFromModal = async function(memberId) {
+            const member = teamMembers.find(m => m.id === memberId);
+            if (!member) return;
+            const userInput = document.getElementById(`accUser_${memberId}`);
+            const passInput = document.getElementById(`accPass_${memberId}`);
+            const cleanUser = (userInput ? userInput.value : '').trim().toLowerCase();
+            const nextPass = (passInput ? passInput.value : '').trim();
+
+            if (!cleanUser) {
+                showToast('يرجى إدخال اسم مستخدم صحيح');
+                return;
+            }
+            if (cleanUser === String(adminCreds.username || 'admin').toLowerCase() || teamMembers.some(m => m.id !== memberId && String(m.username || '').toLowerCase() === cleanUser)) {
+                showToast('اسم المستخدم محجوز أو مستخدم مسبقاً');
+                return;
+            }
+            if (nextPass && nextPass.length < 4) {
+                showToast('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+                return;
+            }
+
+            member.username = cleanUser;
+            if (nextPass) {
+                member.passwordHash = computePasswordDigest(nextPass);
+            }
+
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, updateDoc } = firestoreMod;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'team', memberId), {
+                    username: member.username,
+                    passwordHash: member.passwordHash
+                });
+            } else {
+                saveLocal();
+            }
+
+            if (passInput) passInput.value = '';
+            renderTeamList();
+            showToast(`تم تحديث حساب ${member.name}`);
+        };
+
+        // Notifications
+        async function pushNotification(message, target = 'all') {
+            const id = 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const notif = { id, message, target, readBy: [], createdAt: Date.now() };
+            notifications.unshift(notif);
+            notifications = notifications.slice(0, 60);
+
+            if (isCloudActive && db && firestoreMod) {
+                const { doc, setDoc } = firestoreMod;
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'notifications', id), notif);
+            } else {
+                saveLocal();
+            }
+
+            renderNotifications();
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+                const isForMe = notif.target === 'all'
+                    || (currentRole === 'admin' && notif.target === 'admin')
+                    || (currentRole === 'member' && currentMember && notif.target === currentMember.id);
+                if (isForMe) new Notification('نظام مهام الـ IT', { body: message });
+            }
+        }
+
+        function getActorKey() {
+            return currentRole === 'admin' ? 'admin' : (currentMember ? currentMember.id : 'guest');
+        }
+
+        function renderNotifications() {
+            const actorKey = getActorKey();
+            const visibleNotifs = notifications.filter(n =>
+                n.target === 'all' || (currentRole === 'admin' && n.target === 'admin') || n.target === actorKey
+            );
+            const unreadCount = visibleNotifs.filter(n => !(n.readBy || []).includes(actorKey)).length;
+
+            const badge = document.getElementById('notifBadge');
+            badge.textContent = unreadCount;
+            badge.classList.toggle('hidden', unreadCount === 0);
+
+            const list = document.getElementById('notifList');
+            list.innerHTML = visibleNotifs.length ? visibleNotifs.map(n => {
+                const isUnread = !(n.readBy || []).includes(actorKey);
+                return `
+                    <div class="notif-item ${isUnread ? 'unread' : ''}">
+                        <div>${escapeHtml(n.message)}</div>
+                        <div class="notif-item-time">${formatTimeAgo(n.createdAt)}</div>
+                    </div>
+                `;
+            }).join('') : '<div class="empty-state">لا توجد إشعارات حالياً</div>';
+        }
+
+        window.toggleNotificationsPanel = function() {
+            document.getElementById('notifPanel').classList.toggle('hidden');
+        };
+        window.closeNotificationsPanel = function() {
+            document.getElementById('notifPanel').classList.add('hidden');
+        };
+
+        window.markAllNotifsRead = async function() {
+            const actorKey = getActorKey();
+            for (const n of notifications) {
+                n.readBy = Array.isArray(n.readBy) ? n.readBy : [];
+                if (!n.readBy.includes(actorKey)) {
+                    n.readBy.push(actorKey);
+                    if (isCloudActive && db && firestoreMod) {
+                        const { doc, updateDoc } = firestoreMod;
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'notifications', n.id), { readBy: n.readBy });
+                    }
+                }
+            }
+            if (!isCloudActive) saveLocal();
+            renderNotifications();
+        };
+
+        window.requestBrowserNotifications = async function() {
+            if (typeof Notification === 'undefined') {
+                showToast('المتصفح لا يدعم إشعارات سطح المكتب');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            showToast(perm === 'granted' ? 'تم تفعيل إشعارات المتصفح' : 'لم يتم منح إذن الإشعارات');
+        };
+
+        // Archive & Export
+        window.openArchiveModal = function() {
+            if (currentRole !== 'admin') return;
+            renderArchive();
+            document.getElementById('archiveModal').classList.remove('hidden');
+        };
+        window.closeArchiveModal = function() {
+            document.getElementById('archiveModal').classList.add('hidden');
+        };
+        window.resetArchiveFilters = function() {
+            document.getElementById('archiveMemberFilter').value = '';
+            document.getElementById('archiveDateFilter').value = '';
+            renderArchive();
+        };
+
+        function getArchivedTasks() {
+            const memberId = document.getElementById('archiveMemberFilter').value;
+            const dateVal = document.getElementById('archiveDateFilter').value;
+            return tasks.filter(t => {
+                if (memberId && t.assigneeId !== memberId) return false;
+                if (dateVal && t.dueDate !== dateVal) return false;
+                return true;
+            });
+        }
+
+        window.renderArchive = function() {
+            const rows = getArchivedTasks();
+            document.getElementById('archiveCountLabel').textContent = rows.length;
+            const statusMap = {
+                pending_acceptance: 'بانتظار القبول',
+                in_progress: 'قيد التنفيذ',
+                completed: 'مكتملة',
+                declined: 'مرفوضة'
+            };
+            const prioMap = { high: 'عالية', medium: 'متوسطة', low: 'منخفضة' };
+
+            document.getElementById('archiveTableBody').innerHTML = rows.length ? rows.map(t => {
+                const m = getMemberById(t.assigneeId);
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(t.title)}</strong>${t.addedByMember ? ' <span class="badge badge-self">إضافية</span>' : ''}</td>
+                        <td>${escapeHtml(m.name)}</td>
+                        <td>${escapeHtml(t.category || '')}</td>
+                        <td>${prioMap[t.priority] || t.priority}</td>
+                        <td>${statusMap[t.status] || t.status}</td>
+                        <td>${t.dueDate || '—'}</td>
+                        <td>${escapeHtml(t.notes || '—')}</td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="7" class="empty-state">لا توجد سجلات مطابقة</td></tr>';
+        };
+
+        window.exportArchiveCSV = function() {
+            const rows = getArchivedTasks();
+            const headers = ['العنوان', 'المسؤول', 'التصنيف', 'الأولوية', 'الحالة', 'الاستحقاق', 'مهمة إضافية', 'ملاحظات'];
+            const csvLines = [
+                headers.join(','),
+                ...rows.map(t => {
+                    const m = getMemberById(t.assigneeId);
+                    const vals = [t.title, m.name, t.category || '', t.priority, t.status, t.dueDate || '', t.addedByMember ? 'نعم' : 'لا', t.notes || ''];
+                    return vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+                })
+            ];
+            const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `it-tasks-archive-${getTodayStr()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف CSV بنجاح');
+        };
+
+        // Boot
+        (async function boot() {
+            const tabAdmin = document.getElementById('tabAdmin');
+            const tabMember = document.getElementById('tabMember');
+            const toggleAdminPassBtn = document.getElementById('toggleAdminPassBtn');
+            const toggleMemberPassBtn = document.getElementById('toggleMemberPassBtn');
+
+            if (tabAdmin) tabAdmin.addEventListener('click', function() { window.switchLoginTab('admin'); });
+            if (tabMember) tabMember.addEventListener('click', function() { window.switchLoginTab('member'); });
+            if (toggleAdminPassBtn) {
+                toggleAdminPassBtn.addEventListener('click', function() {
+                    window.togglePasswordVisibility('adminPinInput', toggleAdminPassBtn);
+                });
+            }
+            if (toggleMemberPassBtn) {
+                toggleMemberPassBtn.addEventListener('click', function() {
+                    window.togglePasswordVisibility('memberPasswordInput', toggleMemberPassBtn);
+                });
+            }
+
+            document.getElementById('todayDateLabel').textContent = new Date().toLocaleDateString('ar-EG', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            await loadLocal();
+            setupCrossTabSync();
+            populateMemberDropdowns();
+            updateCloudPill(false);
+            await initFirebaseIfAvailable();
+        })();
+    </script>
+</body>
+</html>
